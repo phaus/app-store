@@ -1,4 +1,10 @@
 # app-store
-my personal getumbrel app-store
 
-based on [umbrel-community-app-store](https://github.com/getumbrel/umbrel-community-app-store).
+my personal [getumbrel](https://github.com/getumbrel) app-store, based on the [umbrel-community-app-store](https://github.com/getumbrel/umbrel-community-app-store).
+
+## Apps
+
+| App | Version | Category | Description |
+|---|---|---|---|
+| [QEMU guest agent](phaus-qemu-guest-agent/) | 11.1.1 | Development | QEMU guest agent for running Umbrel as a VM guest under QEMU. Exchange info with the host, plus a stats dashboard and Prometheus `/metrics` endpoint (port 16160). Based on [phaus/qemu-ga-container](https://github.com/phaus/qemu-ga-container). |
+| [SSH Key Manager](phaus-ssh/) | 0.0.1-alpha | Development | Manage SSH public keys for the `root` and `umbrel` users via a web UI. Keys are validated, written to both `authorized_keys` files and re-synced on every boot — no lockouts. See [phaus/umbrel-ssh](https://github.com/phaus/umbrel-ssh). |
