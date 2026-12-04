@@ -1,8 +1,8 @@
 manifestVersion: 1
-id: openpeeps
+id: phaus-openpeeps
 name: OpenPeeps
 tagline: Federated social networking platform
-icon: https://raw.githubusercontent.com/phaus/app-store/master/openpeeps/icon.svg
+icon: https://raw.githubusercontent.com/phaus/app-store/master/phaus-openpeeps/icon.svg
 category: social
 version: "2026-12-03-c1d77c6b"
 port: 8099
