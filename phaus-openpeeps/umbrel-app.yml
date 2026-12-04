@@ -38,7 +38,6 @@ repo: https://code.openpeeps.org/openpeeps/openpeeps
 support: support@openpeeps.org
 gallery:
   - https://raw.githubusercontent.com/phaus/app-store/master/phaus-openpeeps/1.jpg
-  - https://raw.githubusercontent.com/phaus/app-store/master/phaus-openpeeps/2.jpg
 path: ""
 defaultUsername: ""
 defaultPassword: ""
