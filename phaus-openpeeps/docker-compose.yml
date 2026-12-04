@@ -23,8 +23,8 @@ services:
       PORT: 8080
       SERVER_HOST: ${APP_DOMAIN}
       SERVER_PROTOCOL: http
-      DATABASE_URL: postgresql://openpeeps:${APP_SEED}@postgres:5432/openpeeps
-      REDIS_HOST: redis
+      DATABASE_URL: postgresql://openpeeps:${APP_SEED}@phaus-openpeeps_postgres_1:5432/openpeeps
+      REDIS_HOST: phaus-openpeeps_redis_1
       REDIS_PORT: 6379
       JWT_SECRET: ${APP_SEED}
       ACTIVITY_PUB_DEFAULT_DOMAIN: ${APP_DOMAIN}
@@ -51,8 +51,8 @@ services:
       ENVIRONMENT: production
       SERVER_HOST: ${APP_DOMAIN}
       SERVER_PROTOCOL: http
-      DATABASE_URL: postgresql://openpeeps:${APP_SEED}@postgres:5432/openpeeps
-      REDIS_HOST: redis
+      DATABASE_URL: postgresql://openpeeps:${APP_SEED}@phaus-openpeeps_postgres_1:5432/openpeeps
+      REDIS_HOST: phaus-openpeeps_redis_1
       REDIS_PORT: 6379
       JWT_SECRET: ${APP_SEED}
       ACTIVITY_PUB_DEFAULT_DOMAIN: ${APP_DOMAIN}
