@@ -1,0 +1,88 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: openpeeps_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: code.openpeeps.org/openpeeps/openpeeps:2026-12-03-c1d77c6b
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      OPENPEEPS_COMMAND: web
+      NODE_ENV: production
+      ENVIRONMENT: production
+      HOST: 0.0.0.0
+      PORT: 8080
+      SERVER_HOST: ${APP_DOMAIN}
+      SERVER_PROTOCOL: http
+      DATABASE_URL: postgresql://openpeeps:${APP_SEED}@openpeeps_postgres_1:5432/openpeeps
+      REDIS_HOST: openpeeps_redis_1
+      REDIS_PORT: 6379
+      JWT_SECRET: ${APP_SEED}
+      ACTIVITY_PUB_DEFAULT_DOMAIN: ${APP_DOMAIN}
+      MEDIA_STORAGE_PARAMS_PATH: /data/media
+      LOGS_LOCAL_PATH: /data/logs
+      PLUGINS_PATH: /data/plugins
+      ROOT_PACKAGE_JSON_PATH: /apat/package.json
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/data/media
+      - ${APP_DATA_DIR}/data/logs:/data/logs
+      - ${APP_DATA_DIR}/data/plugins:/data/plugins
+
+  worker:
+    image: code.openpeeps.org/openpeeps/openpeeps:2026-12-03-c1d77c6b
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      OPENPEEPS_COMMAND: worker
+      NODE_ENV: production
+      ENVIRONMENT: production
+      SERVER_HOST: ${APP_DOMAIN}
+      SERVER_PROTOCOL: http
+      DATABASE_URL: postgresql://openpeeps:${APP_SEED}@openpeeps_postgres_1:5432/openpeeps
+      REDIS_HOST: openpeeps_redis_1
+      REDIS_PORT: 6379
+      JWT_SECRET: ${APP_SEED}
+      ACTIVITY_PUB_DEFAULT_DOMAIN: ${APP_DOMAIN}
+      MEDIA_STORAGE_PARAMS_PATH: /data/media
+      LOGS_LOCAL_PATH: /data/logs
+      PLUGINS_PATH: /data/plugins
+      ROOT_PACKAGE_JSON_PATH: /apat/package.json
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/data/media
+      - ${APP_DATA_DIR}/data/logs:/data/logs
+      - ${APP_DATA_DIR}/data/plugins:/data/plugins
+
+  postgres:
+    image: postgres:16-alpine
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    environment:
+      POSTGRES_USER: openpeeps
+      POSTGRES_PASSWORD: ${APP_SEED}
+      POSTGRES_DB: openpeeps
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "no", "--no-appendfsync-on-rewrite", "yes", "--notify-keyspace-events", "KEA"]
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data

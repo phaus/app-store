@@ -1,0 +1,51 @@
+manifestVersion: 1
+id: openpeeps
+name: OpenPeeps
+tagline: Federated social networking platform
+icon: https://raw.githubusercontent.com/phaus/app-store/master/openpeeps/icon.svg
+category: social
+version: "2026-12-03-c1d77c6b"
+port: 8099
+description: >-
+  OpenPeeps is a federated social networking platform built on ActivityPub.
+
+
+  Connect with people across the fediverse, share posts, and run your own
+  community instance on your Umbrel.
+
+
+  ⚠️ This is an early test package for a personal Umbrel app store. Expect
+  breaking changes and manual migration steps between updates.
+
+
+  Features:
+
+  - ActivityPub federation via Fedify
+
+  - Web interface for posting and following
+
+  - Background worker for delivery and jobs
+
+  - Postgres + Redis backed storage
+
+
+  Docs: https://openpeeps.org/docs/
+  Support: support@openpeeps.org
+developer: OpenPeeps
+website: https://openpeeps.org
+dependencies: []
+repo: https://code.openpeeps.org/openpeeps/openpeeps
+support: support@openpeeps.org
+gallery:
+  - 1.jpg
+  - 2.jpg
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Philipp Haußleiter
+submission: ""
+releaseNotes: >-
+  Initial Umbrel packaging for OpenPeeps (2026-12-03-c1d77c6b).
+
+  Docs: https://openpeeps.org/docs/
+  Issues: https://codeberg.org/openpeeps/openpeeps/issues
