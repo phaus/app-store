@@ -13,8 +13,10 @@ services:
     stop_grace_period: 1m
     init: true
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
     environment:
       OPENPEEPS_COMMAND: web
       NODE_ENV: production
@@ -22,12 +24,14 @@ services:
       HOST: 0.0.0.0
       PORT: 8080
       SERVER_HOST: ${APP_DOMAIN}
-      SERVER_PROTOCOL: http
+      SERVER_PROTOCOL: https
       DATABASE_URL: postgresql://openpeeps:${APP_SEED}@phaus-openpeeps_postgres_1:5432/openpeeps
       REDIS_HOST: phaus-openpeeps_redis_1
       REDIS_PORT: 6379
       JWT_SECRET: ${APP_SEED}
       ACTIVITY_PUB_DEFAULT_DOMAIN: ${APP_DOMAIN}
+      # Migrate the schema on boot so a fresh install self-initializes.
+      RUN_DB_MIGRATE_ON_BOOT: "true"
       MEDIA_STORAGE_PARAMS_PATH: /data/media
       LOGS_LOCAL_PATH: /data/logs
       PLUGINS_PATH: /data/plugins
@@ -43,19 +47,23 @@ services:
     stop_grace_period: 1m
     init: true
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
     environment:
       OPENPEEPS_COMMAND: worker
       NODE_ENV: production
       ENVIRONMENT: production
       SERVER_HOST: ${APP_DOMAIN}
-      SERVER_PROTOCOL: http
+      SERVER_PROTOCOL: https
       DATABASE_URL: postgresql://openpeeps:${APP_SEED}@phaus-openpeeps_postgres_1:5432/openpeeps
       REDIS_HOST: phaus-openpeeps_redis_1
       REDIS_PORT: 6379
       JWT_SECRET: ${APP_SEED}
       ACTIVITY_PUB_DEFAULT_DOMAIN: ${APP_DOMAIN}
+      # Migrate the schema on boot so a fresh install self-initializes.
+      RUN_DB_MIGRATE_ON_BOOT: "true"
       MEDIA_STORAGE_PARAMS_PATH: /data/media
       LOGS_LOCAL_PATH: /data/logs
       PLUGINS_PATH: /data/plugins
@@ -76,6 +84,11 @@ services:
       PGDATA: /var/lib/postgresql/data
     volumes:
       - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openpeeps -d openpeeps"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   redis:
     image: redis:7-alpine
