@@ -4,7 +4,7 @@ name: SSH Key Manager
 tagline: Manage SSH keys for root and umbrel
 icon: https://raw.githubusercontent.com/phaus/app-store/master/phaus-ssh/icon.svg
 category: development
-version: "0.0.1-alpha"
+version: "0.0.2-alpha"
 port: 16161
 description: >
   Manage SSH public keys for the root and umbrel users of your Umbrel host.
@@ -12,6 +12,8 @@ description: >
   trusted keys, validates them and writes both users' authorized_keys files.
   On every boot the authorized_keys files are re-synced from the collection,
   so you can never lock yourself out of your Umbrel.
+  Every key is classified as post-quantum (PQ) or classical; DSA and RSA
+  keys below 2048 bits are rejected.
 developer: Philipp Haußleiter
 website: https://github.com/phaus/umbrel-ssh
 submitter: phaus
@@ -21,8 +23,10 @@ support: https://github.com/phaus/umbrel-ssh/issues
 gallery:
   - https://raw.githubusercontent.com/phaus/app-store/master/phaus-ssh/screenshots/dashboard.png
 releaseNotes: >
-  Initial alpha release: web UI to manage SSH keys for root and umbrel,
-  boot sync of authorized_keys, key collection as source of truth.
+  Post-quantum check: every key is classified as PQ (ssh-mldsa44-ed25519,
+  OpenSSH 10.6+) or classical; DSA and RSA below 2048 bits are rejected;
+  REQUIRE_PQ=1 refuses classical keys. Web UI shows PQ/classical badges
+  and quantum-resistance warnings.
 dependencies: []
 path: ""
 defaultUsername: ""
