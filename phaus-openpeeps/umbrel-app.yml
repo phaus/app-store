@@ -4,7 +4,7 @@ name: OpenPeeps
 tagline: Federated social networking platform
 icon: https://raw.githubusercontent.com/phaus/app-store/master/phaus-openpeeps/icon.svg
 category: social
-version: "2026-12-03-c1d77c6b"
+version: "2026-12-10-2c2506c8"
 port: 8099
 description: >-
   OpenPeeps is a federated social networking platform built on ActivityPub.
@@ -44,7 +44,8 @@ defaultPassword: ""
 submitter: Philipp Haußleiter
 submission: ""
 releaseNotes: >-
-  Initial Umbrel packaging for OpenPeeps (2026-12-03-c1d77c6b).
+  OpenPeeps 2026-12-10-2c2506c8. Image pinned by digest — the registry rotates
+  and deletes tags, so a tag pin would 404 once superseded.
 
   Docs: https://openpeeps.org/docs/
   Issues: https://codeberg.org/openpeeps/openpeeps/issues
