@@ -1,5 +1,40 @@
 manifestVersion: 1
 id: phaus-openpeeps
+storage:
+  dataRoot: data
+environment:
+  - name: COMMUNITY_SETTINGS_OPEN_REGISTRATIONS
+    services:
+      - web
+    default: "true"
+    options:
+      - "true"
+      - "false"
+    note: >-
+      Allow new users to register on your community. Set to false to close
+      registration — only existing members and people you invite can join.
+  - name: COMMUNITY_INFO_NAME
+    services:
+      - web
+      - worker
+    default: "Your OpenPeeps Community"
+    note: >-
+      The display name of your community, shown in the app interface, in the
+      browser tab, and in notification emails.
+  - name: COMMUNITY_INFO_TAG_LINE
+    services:
+      - web
+      - worker
+    default: "Don't build your house on someone else's ground!"
+    note: >-
+      A short tagline describing your community, shown on the landing page.
+  - name: SERVER_MAX_PROFILES
+    services:
+      - web
+    default: "0"
+    note: >-
+      The maximum number of profiles (accounts) that may register. Use 0 for
+      unlimited.
 name: OpenPeeps
 tagline: Federated social networking platform
 icon: https://raw.githubusercontent.com/phaus/app-store/master/phaus-openpeeps/icon.svg
@@ -12,6 +47,11 @@ description: >-
 
   Connect with people across the fediverse, share posts, and run your own
   community instance on your Umbrel.
+
+
+  OpenPeeps has no default login: the first account you register becomes the
+  community admin. Registration, community name, and tagline are configurable
+  under the app's settings on your Umbrel.
 
 
   ⚠️ This is an early test package for a personal Umbrel app store. Expect
