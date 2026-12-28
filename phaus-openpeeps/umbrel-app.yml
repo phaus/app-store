@@ -39,7 +39,7 @@ name: OpenPeeps
 tagline: Federated social networking platform
 icon: https://raw.githubusercontent.com/phaus/app-store/master/phaus-openpeeps/icon.svg
 category: social
-version: "2026-12-24-e1ea8b7d"
+version: "2026-12-24-e1ea8b7d-1"
 port: 8099
 description: >-
   OpenPeeps is a federated social networking platform built on ActivityPub.
@@ -84,6 +84,13 @@ defaultPassword: ""
 submitter: Philipp Haußleiter
 submission: ""
 releaseNotes: >-
+  Package revision 1 — adds umbrelOS app settings support: movable app
+  storage (dataRoot, can be relocated to a USB drive) and configurable
+  environment variables (open registrations, community name, tagline, max
+  profiles). First-run registration is now documented (the first account
+  created becomes admin).
+
+
   OpenPeeps 2026-12-24-e1ea8b7d. Image pinned by digest — the registry rotates
   and deletes tags, so a tag pin would 404 once superseded.
 
