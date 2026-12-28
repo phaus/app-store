@@ -8,7 +8,7 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: code.openpeeps.org/openpeeps/openpeeps@sha256:528483930671cbdaab065afb4b68121deed0754aeda82daf3dba15950f6d0e8e
+    image: code.openpeeps.org/openpeeps/openpeeps@sha256:f6094e68421e218823d65904658c2acdfa66fe4698cb34fc99b051c8aa7a29d6
     restart: on-failure
     stop_grace_period: 1m
     init: true
@@ -42,7 +42,7 @@ services:
       - ${APP_DATA_DIR}/data/plugins:/data/plugins
 
   worker:
-    image: code.openpeeps.org/openpeeps/openpeeps@sha256:528483930671cbdaab065afb4b68121deed0754aeda82daf3dba15950f6d0e8e
+    image: code.openpeeps.org/openpeeps/openpeeps@sha256:f6094e68421e218823d65904658c2acdfa66fe4698cb34fc99b051c8aa7a29d6
     restart: on-failure
     stop_grace_period: 1m
     init: true
