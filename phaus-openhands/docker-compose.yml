@@ -1,0 +1,157 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: phaus-openhands_config_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+
+  config:
+    # Build and publish from phaus-openhands/config-panel via
+    # .github/workflows/openhands-config.yml, then pin by @sha256:<digest>.
+    image: ghcr.io/phaus/openhands-config:0.1.0
+    restart: on-failure
+    stop_grace_period: 30s
+    init: true
+    depends_on:
+      docker-proxy:
+        condition: service_started
+    environment:
+      LISTEN_ADDR: ":8080"
+      OPENHANDS_UPSTREAM: "http://phaus-openhands_openhands_1:8000"
+      DOCKER_PROXY_URL: "http://phaus-openhands_docker-proxy_1:2375"
+      TARGET_CONTAINER: "phaus-openhands_openhands_1"
+      CONFIG_DIR: "/config"
+      PROJECTS_DIR: "/projects"
+      # Group ID used for readable-by-openhands secret files (openhands.env).
+      SHARED_GID: "1000"
+      # Umbrel app_proxy enforces auth; allow matching X-Forwarded-Host for CSRF checks.
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      - ${APP_DATA_DIR}/config:/config
+      - ${APP_DATA_DIR}/projects:/projects:ro
+    networks:
+      - default
+      - socket_proxy
+    healthcheck:
+      test: ["CMD", "/openhands-config", "-healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  docker-proxy:
+    # Pin by @sha256:<digest> once verified in your deployment environment.
+    image: tecnativa/docker-socket-proxy:lts
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      # Minimal API surface for config panel: inspect status, read logs, restart target container.
+      # Note: tecnativa/docker-socket-proxy requires POST=1 for container restart in current builds;
+      # it stays on an internal-only network and the config panel restricts actions to TARGET_CONTAINER.
+      CONTAINERS: "1"
+      INFO: "1"
+      PING: "1"
+      POST: "1"
+      ALLOW_RESTARTS: "1"
+      ALLOW_START: "0"
+      ALLOW_STOP: "0"
+      ALLOW_KILL: "0"
+      AUTH: "0"
+      BUILD: "0"
+      COMMIT: "0"
+      CONFIGS: "0"
+      DISTRIBUTION: "0"
+      EVENTS: "0"
+      EXEC: "0"
+      GRPC: "0"
+      IMAGES: "0"
+      NETWORKS: "0"
+      NODES: "0"
+      PLUGINS: "0"
+      SECRETS: "0"
+      SERVICES: "0"
+      SESSION: "0"
+      SWARM: "0"
+      SYSTEM: "0"
+      TASKS: "0"
+      VOLUMES: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - socket_proxy
+
+  openhands:
+    # Official OpenHands Agent Canvas all-in-one image.
+    # Pin by @sha256:<digest> once verified against GHCR.
+    image: ghcr.io/openhands/agent-canvas:1.60.0
+    restart: on-failure
+    stop_grace_period: 1m
+    init: true
+    depends_on:
+      config:
+        condition: service_healthy
+    # Safely loads KEY=VALUE pairs from /config/openhands.env without shell eval,
+    # optionally syncs /config/config.toml when enabled by the config panel,
+    # then execs the upstream Agent Canvas entrypoint.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        cr=$$(printf '\r')
+        if [ -f /config/openhands.env ]; then
+          while IFS= read -r line || [ -n "$$line" ]; do
+            line=$${line%"$$cr"}
+            case "$$line" in
+              ''|\#*) continue ;;
+              *=*) ;;
+              *) continue ;;
+            esac
+            key=$${line%%=*}
+            val=$${line#*=}
+            case "$$key" in
+              ''|[0-9]*|*[!A-Za-z0-9_]*) continue ;;
+              PATH|HOME|USER|SHELL|PWD|IFS|ENV|BASH_ENV|LD_PRELOAD|LD_LIBRARY_PATH|LD_AUDIT|PYTHONPATH|PYTHONSTARTUP|NODE_OPTIONS) continue ;;
+            esac
+            export "$$key=$$val"
+          done < /config/openhands.env
+        fi
+        if [ -f /config/sync-config-toml ] && [ -f /config/config.toml ]; then
+          target_home="$${HOME:-/home/openhands}"
+          mkdir -p "$$target_home/.openhands"
+          cp /config/config.toml "$$target_home/.openhands/config.toml"
+        fi
+        if [ -x /opt/agent-canvas/entrypoint.sh ]; then
+          if command -v tini >/dev/null 2>&1; then
+            exec tini -- /opt/agent-canvas/entrypoint.sh "$$@"
+          fi
+          exec /opt/agent-canvas/entrypoint.sh "$$@"
+        fi
+        echo "ERROR: /opt/agent-canvas/entrypoint.sh not found or not executable" >&2
+        exit 1
+      - --
+    environment:
+      PORT: "8000"
+    volumes:
+      - ${APP_DATA_DIR}/config:/config:ro
+      - ${APP_DATA_DIR}/state:/home/openhands/.openhands
+      - ${APP_DATA_DIR}/projects:/projects
+      # Optional: uncomment only if you enable OH_CONVERSATION_RUNTIME=docker and
+      # accept granting OpenHands access to the host Docker daemon.
+      # - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1 || wget -q -O /dev/null http://127.0.0.1:8000/health >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+networks:
+  socket_proxy:
+    internal: true

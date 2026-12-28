@@ -1,0 +1,86 @@
+manifestVersion: 1
+id: phaus-openhands
+name: OpenHands
+tagline: Autonomous AI coding agent with config panel
+icon: https://raw.githubusercontent.com/phaus/app-store/master/phaus-openhands/icon.svg
+category: ai
+version: "1.60.0"
+port: 16162
+description: >-
+  OpenHands is an open-source autonomous AI software engineering platform.
+  This package runs OpenHands Agent Canvas (UI, Agent Server, and Automation
+  Server) together with a built-in configuration web panel behind Umbrel's
+  authenticated app proxy.
+
+
+  Open /canvas for OpenHands Agent Canvas and /config for the service
+  configuration web panel.
+
+
+  Features:
+
+  - OpenHands Agent Canvas all-in-one stack (UI, Agent Server, Automation Server)
+
+  - Built-in /config web panel behind Umbrel app proxy auth
+
+  - LLM provider presets (Anthropic, OpenAI, DeepSeek, OpenRouter, Ollama, custom)
+
+  - Runtime & sandbox tuning (local vs Docker runtime, image, CPU/RAM/PID limits, idle TTL)
+
+  - Security & Canvas settings (API/secret keys, telemetry opt-out, log levels, feature policy JSON)
+
+  - Workspace overview, raw custom env & config.toml editor
+
+  - Live container status, log tailing, and Apply & Restart via a scoped Docker socket proxy
+
+  - Umbrel home screen widget showing status, uptime, runtime mode, and project count
+
+
+  ⚠️ Configuration note: OpenHands defaults to the local process runtime.
+  Enabling OH_CONVERSATION_RUNTIME=docker requires exposing a Docker daemon
+  socket or DOCKER_HOST to the openhands service in docker-compose.yml.
+
+
+  ⚠️ Early package: Publish the companion config panel image to GHCR and pin
+  all image digests before deploying to production Umbrel nodes.
+
+
+  Docs: https://docs.openhands.dev
+  Support: https://github.com/OpenHands/OpenHands/issues
+developer: OpenHands
+website: https://www.openhands.dev
+dependencies: []
+repo: https://github.com/OpenHands/OpenHands
+support: https://github.com/OpenHands/OpenHands/issues
+gallery: []
+path: "/canvas"
+defaultUsername: ""
+defaultPassword: ""
+submitter: Philipp Haußleiter
+submission: ""
+widgets:
+  - id: "stats"
+    type: "four-stats"
+    refresh: "30s"
+    endpoint: "config:8080/config/widget/stats"
+    link: ""
+    example:
+      type: "four-stats"
+      link: ""
+      items:
+        - title: "Status"
+          text: "Running"
+          subtext: "healthy"
+        - title: "Uptime"
+          text: "2d 4h"
+          subtext: "0 restarts"
+        - title: "Runtime"
+          text: "Local"
+          subtext: "in sync"
+        - title: "Projects"
+          text: "3"
+          subtext: "folders"
+releaseNotes: >-
+  Initial Umbrel package for OpenHands Agent Canvas (1.60.0) with a built-in
+  /config web panel, reverse proxy backed by a scoped Docker socket proxy, and
+  an Umbrel home screen metrics widget.

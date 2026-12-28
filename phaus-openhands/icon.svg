@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="OpenHands">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- stylized open hands cradling a floating code diamond -->
+  <path d="M114 224v64c0 64 46 116 112 128" fill="none" stroke="#f8fafc" stroke-width="34" stroke-linecap="round"/>
+  <path d="M114 282l52-38" fill="none" stroke="#f8fafc" stroke-width="30" stroke-linecap="round"/>
+  <path d="M398 224v64c0 64-46 116-112 128" fill="none" stroke="#f8fafc" stroke-width="34" stroke-linecap="round"/>
+  <path d="M398 282l-52-38" fill="none" stroke="#f8fafc" stroke-width="30" stroke-linecap="round"/>
+  <!-- floating central code diamond -->
+  <path d="M256 98l72 72-72 72-72-72z" fill="url(#accent)"/>
+  <path d="M236 152l-18 18 18 18M276 152l18 18-18 18" fill="none" stroke="#1e1b4b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

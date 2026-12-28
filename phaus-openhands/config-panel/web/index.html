@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenHands Configuration</title>
+  <link rel="stylesheet" href="/config/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M16 4l8 8-8 8-8-8 8-8z" fill="currentColor"/>
+            <path d="M6 21c2 4 6 6.5 10 6.5s8-2.5 10-6.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>OpenHands Config</h1>
+          <p class="subtitle">Umbrel service configuration panel</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="status-pill" class="pill pill-muted">Checking status…</span>
+        <a href="/canvas" class="btn btn-secondary">Open Canvas</a>
+      </div>
+    </header>
+
+    <div id="restart-banner" class="banner banner-warning hidden" role="status">
+      <div>
+        <strong>Restart required:</strong> Saved configuration differs from the last applied OpenHands boot.
+      </div>
+      <button id="banner-restart-btn" type="button" class="btn btn-warning btn-sm">Restart OpenHands</button>
+    </div>
+
+    <div id="warnings-container" class="warnings-stack"></div>
+
+    <nav class="tabs" role="tablist" aria-label="Configuration sections">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="overview">Overview &amp; Logs</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="llm">LLM Provider</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="runtime">Runtime &amp; Sandbox</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="security">Security &amp; Canvas</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="advanced">Workspace &amp; Advanced</button>
+    </nav>
+
+    <main>
+      <!-- Overview & Logs -->
+      <section id="tab-overview" class="tab-panel active" role="tabpanel">
+        <div class="grid-cards">
+          <div class="card">
+            <div class="card-header">
+              <h2>Service Status</h2>
+              <div class="inline-actions">
+                <button id="refresh-status-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+                <button id="restart-only-btn" type="button" class="btn btn-primary btn-sm">Restart Service</button>
+              </div>
+            </div>
+            <dl class="meta-grid">
+              <div>
+                <dt>Container</dt>
+                <dd id="meta-container">—</dd>
+              </div>
+              <div>
+                <dt>State</dt>
+                <dd id="meta-state">—</dd>
+              </div>
+              <div>
+                <dt>Health</dt>
+                <dd id="meta-health">—</dd>
+              </div>
+              <div>
+                <dt>Restarts</dt>
+                <dd id="meta-restarts">—</dd>
+              </div>
+              <div>
+                <dt>Started</dt>
+                <dd id="meta-started">—</dd>
+              </div>
+              <div>
+                <dt>Runtime Mode</dt>
+                <dd id="meta-runtime">—</dd>
+              </div>
+              <div class="span-2">
+                <dt>Image</dt>
+                <dd id="meta-image" class="mono">—</dd>
+              </div>
+              <div>
+                <dt>Docker Socket Mounted</dt>
+                <dd id="meta-socket">—</dd>
+              </div>
+              <div>
+                <dt>Config Sync</dt>
+                <dd id="meta-sync">—</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Live Container Logs</h2>
+            <div class="inline-actions wrap">
+              <label class="inline-label" for="log-tail">Lines</label>
+              <select id="log-tail" class="select-sm">
+                <option value="50">50</option>
+                <option value="150" selected>150</option>
+                <option value="300">300</option>
+                <option value="500">500</option>
+              </select>
+              <label class="checkbox-inline">
+                <input id="log-autorefresh" type="checkbox">
+                <span>Auto-refresh (5s)</span>
+              </label>
+              <button id="refresh-logs-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+              <button id="copy-logs-btn" type="button" class="btn btn-secondary btn-sm">Copy</button>
+              <button id="download-logs-btn" type="button" class="btn btn-secondary btn-sm">Download</button>
+            </div>
+          </div>
+          <pre id="logs-output" class="logs-box">Loading logs…</pre>
+        </div>
+      </section>
+
+      <!-- LLM Provider -->
+      <section id="tab-llm" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2>LLM Provider Configuration</h2>
+            <button id="test-llm-btn" type="button" class="btn btn-secondary btn-sm">Test Connection</button>
+          </div>
+          <p class="help">Select a preset to pre-fill the model identifier and base URL, or configure any LiteLLM-compatible provider. Changes apply after saving and restarting OpenHands.</p>
+
+          <div class="field">
+            <label for="llm-preset">Provider Preset</label>
+            <select id="llm-preset"></select>
+            <p id="llm-preset-notes" class="field-hint"></p>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="llm-model">Model (<code>LLM_MODEL</code>)</label>
+              <input id="llm-model" type="text" placeholder="anthropic/claude-sonnet-4-5-20250929" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="llm-base-url">Base URL (<code>LLM_BASE_URL</code>)</label>
+              <input id="llm-base-url" type="url" placeholder="Optional — e.g. http://host.docker.internal:11434" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="llm-api-key-value">API Key (<code>LLM_API_KEY</code>)</label>
+            <div class="secret-control" data-secret="llmApiKey">
+              <span id="llm-api-key-badge" class="badge badge-muted">Not set</span>
+              <select id="llm-api-key-action" class="select-sm" aria-label="LLM API key action">
+                <option value="keep">Keep existing</option>
+                <option value="set">Set new value</option>
+                <option value="clear">Clear</option>
+              </select>
+              <input id="llm-api-key-value" type="password" placeholder="Enter new API key" autocomplete="new-password" disabled>
+            </div>
+            <p class="field-hint">Stored keys are never sent back to the browser in plaintext.</p>
+          </div>
+
+          <div id="llm-test-result" class="notice hidden" role="status"></div>
+        </div>
+      </section>
+
+      <!-- Runtime & Sandbox -->
+      <section id="tab-runtime" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <h2>Execution Runtime</h2>
+          <p class="help">Control how OpenHands runs conversations and resource limits for isolated Docker sandboxes.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="runtime-mode">Conversation Runtime (<code>OH_CONVERSATION_RUNTIME</code>)</label>
+              <select id="runtime-mode">
+                <option value="local">Local process runtime (default, no Docker socket needed)</option>
+                <option value="docker">Docker container per conversation (isolated sandbox)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="runtime-agent-version">Pinned Agent Server Version (<code>OH_AGENT_SERVER_VERSION</code>)</label>
+              <input id="runtime-agent-version" type="text" placeholder="Optional — e.g. 0.1.0" autocomplete="off">
+            </div>
+          </div>
+
+          <div id="docker-runtime-warning" class="notice notice-warning hidden">
+            Docker runtime requires either mounting <code>/var/run/docker.sock</code> or setting <code>DOCKER_HOST</code> on the <code>openhands</code> service in <code>docker-compose.yml</code>. It is disabled by default for security.
+          </div>
+
+          <label class="checkbox-field">
+            <input id="runtime-selectable" type="checkbox">
+            <span>
+              <strong>Allow per-conversation runtime selection</strong> (<code>OH_CONVERSATION_RUNTIME_SELECTABLE=1</code>)
+              <small>Lets users choose local vs Docker runtime when creating a new conversation.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Docker Sandbox Limits</h2>
+          <p class="help">Applied when runtime mode is <code>docker</code> or per-conversation selection is enabled.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="runtime-image">Sandbox Image (<code>OH_CONVERSATION_IMAGE</code>)</label>
+              <input id="runtime-image" type="text" placeholder="ghcr.io/openhands/agent-server:latest-python" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="runtime-memory">Memory Limit (<code>OH_CONVERSATION_CONTAINER_MEMORY</code>)</label>
+              <input id="runtime-memory" type="text" placeholder="4g" autocomplete="off">
+              <p class="field-hint">Examples: <code>1g</code>, <code>4g</code>, <code>2048m</code></p>
+            </div>
+            <div class="field">
+              <label for="runtime-cpus">CPU Limit (<code>OH_CONVERSATION_CONTAINER_CPUS</code>)</label>
+              <input id="runtime-cpus" type="number" step="0.25" min="0.25" max="128">
+            </div>
+            <div class="field">
+              <label for="runtime-pids">PIDs Limit (<code>OH_CONVERSATION_CONTAINER_PIDS_LIMIT</code>)</label>
+              <input id="runtime-pids" type="number" step="1" min="64" max="65536">
+            </div>
+            <div class="field">
+              <label for="runtime-idle-ttl">Idle Timeout Seconds (<code>OH_CONVERSATION_IDLE_TTL_SECONDS</code>)</label>
+              <input id="runtime-idle-ttl" type="number" step="60" min="60" max="604800">
+              <p class="field-hint">Default 1200 (20 minutes). Range 60–604800.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Security & Canvas -->
+      <section id="tab-security" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <h2>Service Keys &amp; Secrets</h2>
+          <p class="help">All keys are persisted in <code>/config/state.json</code> (mode <code>0600</code>) and passed to OpenHands on restart.</p>
+
+          <div class="field">
+            <label for="backend-key-value">Local Backend API Key (<code>LOCAL_BACKEND_API_KEY</code>)</label>
+            <div class="secret-control">
+              <span id="backend-key-badge" class="badge badge-muted">Not set</span>
+              <select id="backend-key-action" class="select-sm" aria-label="Backend API key action">
+                <option value="keep">Keep existing</option>
+                <option value="set">Set new value</option>
+                <option value="generate">Generate random</option>
+                <option value="clear">Clear</option>
+              </select>
+              <input id="backend-key-value" type="password" placeholder="Enter new API key" autocomplete="new-password" disabled>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="oh-secret-value">Encryption Secret Key (<code>OH_SECRET_KEY</code>)</label>
+            <div class="secret-control">
+              <span id="oh-secret-badge" class="badge badge-muted">Not set</span>
+              <select id="oh-secret-action" class="select-sm" aria-label="OH secret key action">
+                <option value="keep">Keep existing</option>
+                <option value="set">Set new value</option>
+                <option value="generate">Generate random</option>
+                <option value="clear">Clear</option>
+              </select>
+              <input id="oh-secret-value" type="password" placeholder="Enter new secret key" autocomplete="new-password" disabled>
+            </div>
+            <p class="field-hint warning-text">Rotating or clearing <code>OH_SECRET_KEY</code> makes previously encrypted credentials inside OpenHands unrecoverable.</p>
+          </div>
+
+          <div class="field">
+            <label for="automation-secret-value">Automation KV Secret (<code>AUTOMATION_KV_SECRET</code>)</label>
+            <div class="secret-control">
+              <span id="automation-secret-badge" class="badge badge-muted">Not set</span>
+              <select id="automation-secret-action" class="select-sm" aria-label="Automation KV secret action">
+                <option value="keep">Keep existing</option>
+                <option value="set">Set new value</option>
+                <option value="generate">Generate random</option>
+                <option value="clear">Clear</option>
+              </select>
+              <input id="automation-secret-value" type="password" placeholder="Enter new KV secret" autocomplete="new-password" disabled>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Canvas Behavior &amp; Logging</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="log-level">Agent Server Log Level (<code>LOG_LEVEL</code>)</label>
+              <select id="log-level">
+                <option value="DEBUG">DEBUG</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="automation-log-level">Automation Log Level (<code>AUTOMATION_LOG_LEVEL</code>)</label>
+              <select id="automation-log-level">
+                <option value="DEBUG">DEBUG</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="checkbox-field">
+            <input id="disable-telemetry" type="checkbox">
+            <span>
+              <strong>Disable telemetry</strong> (<code>AGENT_CANVAS_DISABLE_TELEMETRY=true</code>)
+              <small>Opts out of product telemetry reported by Agent Canvas.</small>
+            </span>
+          </label>
+
+          <label class="checkbox-field">
+            <input id="allow-lan-session-key" type="checkbox">
+            <span>
+              <strong>Allow LAN session key embedding</strong> (<code>AGENT_CANVAS_ALLOW_LAN_SESSION_KEY=true</code>)
+              <small>Only enable when Umbrel app proxy auth stays active or access is strictly restricted to a trusted network.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Canvas Feature Policy (<code>AGENT_CANVAS_FEATURES_FILE</code>)</h2>
+          <label class="checkbox-field">
+            <input id="enable-feature-policy" type="checkbox">
+            <span>
+              <strong>Enable startup feature policy file</strong>
+              <small>Writes <code>/config/features.json</code> and passes <code>AGENT_CANVAS_FEATURES_FILE=/config/features.json</code>.</small>
+            </span>
+          </label>
+          <label class="checkbox-field">
+            <input id="feature-disable-backends-add" type="checkbox">
+            <span>
+              <strong>Hide “Add Backend” UI</strong> (<code>backends.add</code>)
+              <small>Locks Agent Canvas to the Umbrel-managed backend.</small>
+            </span>
+          </label>
+          <div class="field">
+            <label for="features-json">Policy JSON</label>
+            <textarea id="features-json" class="code-area" rows="6" spellcheck="false"></textarea>
+            <p class="field-hint">Schema: <code>{"version": 1, "disabled": ["backends.add"]}</code></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace & Advanced -->
+      <section id="tab-advanced" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2>Workspace &amp; Projects (<code>/projects</code>)</h2>
+            <button id="refresh-workspace-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <p class="help">Host mount: <code>${APP_DATA_DIR}/projects:/projects</code> (read-only inside the config panel). Changing the host bind mount requires editing <code>docker-compose.yml</code>.</p>
+
+          <div class="field">
+            <label for="workspace-default-path">Default Workspace Reference Path</label>
+            <input id="workspace-default-path" type="text" placeholder="/projects" autocomplete="off">
+            <p class="field-hint">Must stay under <code>/projects</code>. Saved as a quick reference for your Umbrel workspace layout.</p>
+          </div>
+
+          <div class="workspace-bar">
+            <span id="workspace-path-label" class="mono">/projects</span>
+            <button id="workspace-up-btn" type="button" class="btn btn-secondary btn-sm hidden">Up one folder</button>
+          </div>
+          <div id="workspace-list" class="workspace-list">Loading projects…</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Custom Environment Variables</h2>
+            <div class="inline-actions">
+              <span id="custom-env-badge" class="badge badge-muted">0 vars</span>
+              <button id="toggle-reveal-env-btn" type="button" class="btn btn-secondary btn-sm">Reveal &amp; Edit</button>
+            </div>
+          </div>
+          <p class="help">Additional <code>KEY=VALUE</code> overrides appended to <code>/config/openhands.env</code>. Protected system keys and managed form keys cannot be overridden here.</p>
+          <textarea id="custom-env-editor" class="code-area" rows="7" spellcheck="false" readonly placeholder="MY_CUSTOM_VAR=value"></textarea>
+          <p id="custom-env-hint" class="field-hint">Locked in masked view. Click <strong>Reveal &amp; Edit</strong> to load unmasked values and make changes.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2><code>config.toml</code> Editor</h2>
+            <button id="generate-toml-btn" type="button" class="btn btn-secondary btn-sm">Generate from LLM Settings</button>
+          </div>
+          <p class="help">Optional OpenHands TOML configuration written to <code>/config/config.toml</code>.</p>
+          <label class="checkbox-field">
+            <input id="sync-config-toml" type="checkbox">
+            <span>
+              <strong>Sync <code>config.toml</code> into <code>~/.openhands/config.toml</code> on restart</strong>
+              <small>When enabled, the OpenHands entrypoint copies <code>/config/config.toml</code> into OpenHands state on boot.</small>
+            </span>
+          </label>
+          <textarea id="config-toml-editor" class="code-area" rows="10" spellcheck="false" placeholder="[llm]&#10;model = &quot;anthropic/claude-sonnet-4-5-20250929&quot;"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <footer class="action-bar">
+      <div class="action-meta">
+        <span id="last-updated">Not saved yet</span>
+      </div>
+      <div class="action-buttons">
+        <button id="save-btn" type="button" class="btn btn-secondary">Save Changes</button>
+        <button id="save-restart-btn" type="button" class="btn btn-primary">Save &amp; Restart OpenHands</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-body"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/config/static/app.js"></script>
+</body>
+</html>
